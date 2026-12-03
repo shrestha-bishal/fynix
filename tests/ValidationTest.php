@@ -510,6 +510,87 @@ final class ValidationTest extends TestCase
         self::assertArrayHasKey('items.1', $errors);
     }
 
+    public function testShippingPackageValidatesNestedDimensions(): void
+    {
+        ValidationRegistry::register(DimensionDto::class, static fn(RuleSet $rules): array => [
+            $rules->number('lengthCm')->label('Length')->min(1)->max(1800),
+            $rules->number('widthCm')->label('Width')->min(1)->max(1800),
+            $rules->number('heightCm')->label('Height')->min(1)->max(2000),
+            $rules->number('weightKg')->label('Weight')->min(1)->max(1000),
+        ]);
+        ValidationRegistry::register(PackageDto::class, static fn(RuleSet $rules): array => [
+            $rules->number('quantity')->min(1)->max(99),
+            $rules->string('type')->label('Package Type'),
+            $rules->string('description')->optional()->length(1, 50),
+            $rules->object('dimensions', DimensionDto::class),
+        ]);
+
+        $package = new PackageDto();
+        $package->quantity = 1;
+        $package->type = 'Pallet';
+        $package->description = 'Package';
+
+        $errors = ValidationHandler::validateAndFlatten($package);
+
+        self::assertArrayHasKey('dimensions', $errors);
+        self::assertSame('dimensions is required.', $errors['dimensions']);
+
+        $package->dimensions = new DimensionDto();
+        $errors = ValidationHandler::validateAndFlatten($package);
+
+        self::assertArrayHasKey('dimensions.lengthCm', $errors);
+        self::assertArrayHasKey('dimensions.widthCm', $errors);
+        self::assertArrayHasKey('dimensions.heightCm', $errors);
+        self::assertArrayHasKey('dimensions.weightKg', $errors);
+    }
+
+    public function testShippingValidatesDimensionsInsideUuidKeyedPackages(): void
+    {
+        ValidationRegistry::register(DimensionDto::class, static fn(RuleSet $rules): array => [
+            $rules->number('lengthCm')->label('Length')->min(1)->max(1800),
+            $rules->number('widthCm')->label('Width')->min(1)->max(1800),
+            $rules->number('heightCm')->label('Height')->min(1)->max(2000),
+            $rules->number('weightKg')->label('Weight')->min(1)->max(1000),
+        ]);
+        ValidationRegistry::register(PackageDto::class, static fn(RuleSet $rules): array => [
+            $rules->number('quantity')->min(1)->max(99),
+            $rules->string('type')->label('Package Type'),
+            $rules->string('description')->optional()->length(1, 50),
+            $rules->object('dimensions', DimensionDto::class),
+        ]);
+        ValidationRegistry::register(FreightDto::class, static fn(RuleSet $rules): array => [
+            $rules->objectArray('packages', PackageDto::class)->min(1),
+        ]);
+
+        $package = new PackageDto();
+        $package->quantity = 1;
+        $package->type = 'Pallet';
+        $package->description = 'Package';
+        $package->dimensions = new DimensionDto();
+
+        $freight = new FreightDto();
+        $freight->packages = ['822dc977-2285-4cca-9967-4c5851448955' => $package];
+
+        $errors = ValidationHandler::validateAndFlatten($freight);
+
+        self::assertArrayHasKey(
+            'packages.822dc977-2285-4cca-9967-4c5851448955.dimensions.lengthCm',
+            $errors
+        );
+        self::assertArrayHasKey(
+            'packages.822dc977-2285-4cca-9967-4c5851448955.dimensions.widthCm',
+            $errors
+        );
+        self::assertArrayHasKey(
+            'packages.822dc977-2285-4cca-9967-4c5851448955.dimensions.heightCm',
+            $errors
+        );
+        self::assertArrayHasKey(
+            'packages.822dc977-2285-4cca-9967-4c5851448955.dimensions.weightKg',
+            $errors
+        );
+    }
+
     public function testListenersFireOnceForEachPublicValidateCall(): void
     {
         $listener = new TestListener();
@@ -598,6 +679,29 @@ final class MalformedOrder
 
     /** @var list<mixed> */
     public array $items = [];
+}
+
+final class DimensionDto
+{
+    public ?float $lengthCm = null;
+    public ?float $widthCm = null;
+    public ?float $heightCm = null;
+    public ?float $weightKg = null;
+    public ?float $volume = null;
+}
+
+final class PackageDto
+{
+    public int $quantity = 0;
+    public string $type = '';
+    public ?string $description = null;
+    public ?DimensionDto $dimensions = null;
+}
+
+final class FreightDto
+{
+    /** @var array<string, PackageDto> */
+    public array $packages = [];
 }
 
 enum Status: string

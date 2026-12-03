@@ -58,12 +58,17 @@ class ValidationHandler {
         return $errors;
     }
 
-    /** @return array<string|int, mixed> */
     /**
      * @param array<array-key, Validatable> $definitions
+     * @param array<string, bool>|null $visited
      * @return array<string|int, mixed>
      */
-    private static function validateInternal(object $instance, array $definitions, bool $flattenErrorToString): array
+    private static function validateInternal(
+        object $instance,
+        array $definitions,
+        bool $flattenErrorToString,
+        ?array &$visited = null
+    ): array
     {
         $rules = []; // rules by property
         $structureErrors = [];
@@ -127,8 +132,26 @@ class ValidationHandler {
             $rules[$definition->propertyName()] = $definition;
         }
 
-        $errors = Validator::getValidationErrors($rules, $instance, $flattenErrorToString);
+        $errors = Validator::getValidationErrors($rules, $instance, $flattenErrorToString, $visited);
         return self::mergeErrors($structureErrors, $errors);
+    }
+
+    /**
+     * @internal
+     * @param array<string, bool>|null $visited
+     * @return array<string|int, mixed>
+     */
+    public static function validateNested(
+        object $instance,
+        bool $flattenErrorToString,
+        ?array &$visited = null
+    ): array {
+        return self::validateInternal(
+            $instance,
+            ValidationRegistry::rulesFor(get_class($instance)),
+            $flattenErrorToString,
+            $visited
+        );
     }
 
     /**

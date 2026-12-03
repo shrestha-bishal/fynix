@@ -90,7 +90,7 @@ class Validator
                     continue;
                 }
 
-                $nestedErrors = self::getValidationErrors($nestedRules, $nestedItem, $flattenToString, $visited);
+                $nestedErrors = ValidationHandler::validateNested($nestedItem, $flattenToString, $visited);
                 if (!empty($nestedErrors)) {
                     if (!isset($errors[$key]) || !is_array($errors[$key])) {
                       $errors[$key] = [];
@@ -104,7 +104,7 @@ class Validator
           // case: single nested object
           else if (is_object($propertyValue)) 
           {
-            $nestedErrors = self::getValidationErrors($rule, $propertyValue, $flattenToString, $visited);
+            $nestedErrors = ValidationHandler::validateNested($propertyValue, $flattenToString, $visited);
             
             if(!empty($nestedErrors))
               $errors[$key] = $nestedErrors;
