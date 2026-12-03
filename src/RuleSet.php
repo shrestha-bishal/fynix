@@ -9,6 +9,8 @@ use BadMethodCallException;
  * @method Validators\StringValidator string(string $field)
  * @method Validators\BooleanValidator boolean(string $field)
  * @method Validators\DateTimeValidator dateTime(string $field)
+ * @method Validators\DateValidator date(string $field)
+ * @method Validators\TimeValidator time(string $field)
  * @method Validators\ArrayValidator arrayOf(string $field)
  * @method Validators\ArrayValidator array(string $field)
  * @method Validators\UrlValidator url(string $field)
@@ -38,6 +40,8 @@ final class RuleSet
     public function string(string $field): Validators\StringValidator { return Rule::on($this->ownerClass)->string($field); }
     public function boolean(string $field): Validators\BooleanValidator { return Rule::on($this->ownerClass)->boolean($field); }
     public function dateTime(string $field): Validators\DateTimeValidator { return Rule::on($this->ownerClass)->dateTime($field); }
+    public function date(string $field): Validators\DateValidator { return Rule::on($this->ownerClass)->date($field); }
+    public function time(string $field): Validators\TimeValidator { return Rule::on($this->ownerClass)->time($field); }
     public function array(string $field): Validators\ArrayValidator { return Rule::on($this->ownerClass)->array($field); }
     public function arrayOf(string $field): Validators\ArrayValidator { return Rule::on($this->ownerClass)->arrayOf($field); }
     public function url(string $field): Validators\UrlValidator { return Rule::on($this->ownerClass)->url($field); }

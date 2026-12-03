@@ -27,6 +27,16 @@ final class ScopedRule
         return Rule::dateTime($this->property($field))->bindTo($this->ownerClass);
     }
 
+    public function date(string $field): Validators\DateValidator
+    {
+        return Rule::date($this->property($field))->bindTo($this->ownerClass);
+    }
+
+    public function time(string $field): Validators\TimeValidator
+    {
+        return Rule::time($this->property($field))->bindTo($this->ownerClass);
+    }
+
     public function arrayOf(string $field): Validators\ArrayValidator
     {
         return Rule::arrayOf($this->property($field))->bindTo($this->ownerClass);

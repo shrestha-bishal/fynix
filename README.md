@@ -239,7 +239,9 @@ Each `ValidationError` exposes `field_name`, `rule`, `message`, `code`, `paramet
 | `email()` | Email address format and optional domain checks. |
 | `phoneNumber()` | Phone number format and length. |
 | `password()` | Password length and strength. |
-| `dateTime()` | Date, time, and `DateTimeInterface` values. |
+| `dateTime()` | Combined date/time strings and `DateTimeInterface` values. |
+| `date()` | Date-only values, defaulting to `Y-m-d`. |
+| `time()` | Time-only values, defaulting to `H:i` or `H:i:s`. |
 | `url()` | URL values. |
 | `uuid()` | UUID values. |
 | `ipAddress()` | IPv4 and IPv6 addresses. |

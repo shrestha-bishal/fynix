@@ -13,6 +13,8 @@ use InvalidArgumentException;
  * @method self string(string $field)
  * @method self boolean(string $field)
  * @method self dateTime(string $field)
+ * @method self date(string $field)
+ * @method self time(string $field)
  * @method self arrayOf(string $field)
  * @method self array(string $field)
  * @method self url(string $field)

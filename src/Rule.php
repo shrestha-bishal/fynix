@@ -7,6 +7,8 @@ use Fynix\Exceptions\UnknownClassException;
 use Fynix\Validators\EmailValidator;
 use Fynix\Validators\BooleanValidator;
 use Fynix\Validators\DateTimeValidator;
+use Fynix\Validators\DateValidator;
+use Fynix\Validators\TimeValidator;
 use Fynix\Validators\ArrayValidator;
 use Fynix\Validators\UrlValidator;
 use Fynix\Validators\UuidValidator;
@@ -53,6 +55,16 @@ final class Rule
     public static function dateTime(string $field): DateTimeValidator
     {
         return DateTimeValidator::__makeInternal(self::labelFor($field), $field);
+    }
+
+    public static function date(string $field): DateValidator
+    {
+        return DateValidator::__makeInternal(self::labelFor($field), $field);
+    }
+
+    public static function time(string $field): TimeValidator
+    {
+        return TimeValidator::__makeInternal(self::labelFor($field), $field);
     }
 
     public static function arrayOf(string $field): ArrayValidator

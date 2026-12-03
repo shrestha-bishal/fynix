@@ -70,6 +70,11 @@ final class ValidationTest extends TestCase
         self::assertNull(Rule::boolean('enabled')->validate(true));
         self::assertNotNull(Rule::boolean('enabled')->validate('true'));
         self::assertNull(Rule::dateTime('createdAt')->validate('2026-09-11'));
+        self::assertNull(Rule::date('birthDate')->validate('2026-09-11'));
+        self::assertNotNull(Rule::date('birthDate')->validate('2026-09-11 14:30'));
+        self::assertNull(Rule::time('startTime')->validate('14:30'));
+        self::assertNull(Rule::time('startTime')->validate('14:30:45'));
+        self::assertNotNull(Rule::time('startTime')->validate('2026-09-11'));
         self::assertNull(Rule::arrayOf('tags')->min(1)->validate(['php']));
         self::assertCount(
             1,
@@ -89,6 +94,8 @@ final class ValidationTest extends TestCase
     {
         self::assertSame('boolean.invalid', Rule::boolean('enabled')->validate('false')?->code);
         self::assertSame('datetime.invalid', Rule::dateTime('createdAt')->validate('not-a-date')?->code);
+        self::assertSame('date.invalid', Rule::date('birthDate')->validate('09/11/2026')?->code);
+        self::assertSame('time.invalid', Rule::time('startTime')->validate('not-a-time')?->code);
         self::assertSame('url.invalid', Rule::url('website')->validate('not a url')?->code);
         self::assertSame('uuid.invalid', Rule::uuid('id')->validate('invalid')?->code);
         self::assertSame('integer.invalid', Rule::integer('count')->validate(1.5)?->code);
