@@ -256,6 +256,14 @@ Each `ValidationError` exposes `field_name`, `rule`, `message`, `code`, `paramet
 
 All validators share common methods such as `required()`, `optional()`, `min()`, `max()`, `length()`, `in()`, `notIn()`, and conditional constraints where supported.
 
+Date, time, and date-time validators accept inclusive `min()` and `max()` boundaries:
+
+```php
+Rule::date('birthDate')->min('1900-01-01')->max('2026-12-31');
+Rule::time('startTime')->min('09:00')->max('17:00');
+Rule::dateTime('scheduledAt')->min('2026-01-01')->max('2026-12-31');
+```
+
 ## Batch validation
 
 Validate several registered objects in one call:

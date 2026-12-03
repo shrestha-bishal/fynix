@@ -17,7 +17,7 @@ class DateValidator extends DateTimeValidator
     protected function validateValue(mixed $fieldValue): ?ValidationError
     {
         if ($fieldValue instanceof DateTimeInterface) {
-            return null;
+            return $this->validateRange($fieldValue, 'date');
         }
 
         if (!is_string($fieldValue)) {
@@ -35,6 +35,6 @@ class DateValidator extends DateTimeValidator
             return new ValidationError($this, "$this->name must be a valid date.", 'date.invalid');
         }
 
-        return null;
+        return $this->validateRange($fieldValue, 'date');
     }
 }

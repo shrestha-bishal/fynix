@@ -75,6 +75,14 @@ final class ValidationTest extends TestCase
         self::assertNull(Rule::time('startTime')->validate('14:30'));
         self::assertNull(Rule::time('startTime')->validate('14:30:45'));
         self::assertNotNull(Rule::time('startTime')->validate('2026-09-11'));
+        self::assertNull(Rule::date('birthDate')->min('2020-01-01')->max('2026-12-31')->validate('2026-09-11'));
+        self::assertSame('date.min', Rule::date('birthDate')->min('2020-01-01')->validate('2019-12-31')?->code);
+        self::assertSame('date.max', Rule::date('birthDate')->max('2026-12-31')->validate('2027-01-01')?->code);
+        self::assertNull(Rule::time('startTime')->min('09:00')->max('17:00')->validate('12:30'));
+        self::assertSame('time.min', Rule::time('startTime')->min('09:00')->validate('08:30')?->code);
+        self::assertSame('time.max', Rule::time('startTime')->max('17:00')->validate('17:30')?->code);
+        self::assertSame('datetime.min', Rule::dateTime('createdAt')->min('2026-01-01')->validate('2025-12-31')?->code);
+        self::assertSame('datetime.max', Rule::dateTime('createdAt')->max('2026-12-31')->validate('2027-01-01')?->code);
         self::assertNull(Rule::arrayOf('tags')->min(1)->validate(['php']));
         self::assertCount(
             1,
