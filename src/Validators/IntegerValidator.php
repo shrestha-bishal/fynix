@@ -25,6 +25,11 @@ class IntegerValidator extends ValidatorBase
         return $this->with('maxValue', $value);
     }
 
+    public function between(int $min, int $max): static
+    {
+        return $this->min($min)->max($max);
+    }
+
     protected function validateValue(mixed $fieldValue): ?ValidationError
     {
         if (!is_int($fieldValue)) {

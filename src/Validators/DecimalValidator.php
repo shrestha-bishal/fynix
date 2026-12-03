@@ -25,6 +25,11 @@ class DecimalValidator extends ValidatorBase
         return $this->with('maxValue', (float) $value);
     }
 
+    public function between(float|int $min, float|int $max): static
+    {
+        return $this->min($min)->max($max);
+    }
+
     protected function validateValue(mixed $fieldValue): ?ValidationError
     {
         if (!is_float($fieldValue)) {

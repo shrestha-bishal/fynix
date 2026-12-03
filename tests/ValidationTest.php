@@ -92,6 +92,13 @@ final class ValidationTest extends TestCase
         self::assertNull(Rule::uuid('id')->validate('550e8400-e29b-41d4-a716-446655440000'));
         self::assertNull(Rule::integer('count')->min(1)->validate(2));
         self::assertNull(Rule::decimal('price')->max(10.5)->validate(9.5));
+        self::assertNull(Rule::number('score')->between(1, 10)->validate(1));
+        self::assertNull(Rule::number('score')->between(1, 10)->validate(10));
+        self::assertSame('Score must be at least 1.', Rule::number('score')->between(1, 10)->validate(0)?->message);
+        self::assertNull(Rule::integer('count')->between(1, 10)->validate(5));
+        self::assertSame('integer.max', Rule::integer('count')->between(1, 10)->validate(11)?->code);
+        self::assertNull(Rule::decimal('price')->between(1, 10.5)->validate(9.5));
+        self::assertSame('decimal.min', Rule::decimal('price')->between(1, 10.5)->validate(0.5)?->code);
         self::assertNull(Rule::enum('state', Status::class)->validate(Status::Active));
         self::assertNull(Rule::enum('state', Status::class)->validate('active'));
         self::assertNull(Rule::ipAddress('ip')->validate('127.0.0.1'));

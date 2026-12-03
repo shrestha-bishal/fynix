@@ -256,6 +256,12 @@ Each `ValidationError` exposes `field_name`, `rule`, `message`, `code`, `paramet
 
 All validators share common methods such as `required()`, `optional()`, `min()`, `max()`, `length()`, `in()`, `notIn()`, and conditional constraints where supported.
 
+Numeric validators also support inclusive `between()` bounds:
+
+```php
+Rule::number('score')->between(1, 10);
+```
+
 Date, time, and date-time validators accept inclusive `min()` and `max()` boundaries:
 
 ```php

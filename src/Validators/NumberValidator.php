@@ -36,6 +36,11 @@ class NumberValidator extends ValidatorBase {
         return $this->with('_maxNumber', $value);
     }
 
+    public function between(int|float $min, int|float $max): static
+    {
+        return $this->min($min)->max($max);
+    }
+
     public function length(int $min, int $max): static
     {
         $clone = $this->with('minLength', $this->validatedConstraint($min));
